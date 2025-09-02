@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Speech-to-Text</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <main class="container">
+        <h1>Speech-to-Text</h1>
+        <div class="site-logo"><img src="/static/images/logo.jpg" alt="logo"></div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <ul class="messages">
+            {% for category, msg in messages %}
+            <li class="msg {{ category }}">{{ msg }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('transcribe') }}" method="post" enctype="multipart/form-data">
+            <label class="file-input">
+                <input id="audio-input" type="file" name="audio" accept="audio/*" required>
+                <span>Click here to select an audio file (mp3, wav, flac)</span>
+            </label>
+            <div class="selected-row">
+                <span id="selected-filename" class="muted" aria-live="polite"></span>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn"
+                    data-tooltip="Upload and transcribe the selected audio">Transcribe</button>
+            </div>
+        </form>
+
+        <!-- Progress overlay shown during upload and transcription -->
+        <div id="overlay" class="overlay hidden" aria-hidden="true">
+            <div class="overlay-panel">
+                <div class="spinner" aria-hidden="true"></div>
+                <div id="overlay-text">Uploading...</div>
+                <div id="overlay-filename" class="overlay-filename"></div>
+                <div class="progress-wrapper">
+                    <div id="upload-progress" class="progress-bar" style="width:0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Intercept form submit to show progress. Uses XHR so we can show upload progress.
+            (function () {
+                const form = document.querySelector('form');
+                const overlay = document.getElementById('overlay');
+                const overlayText = document.getElementById('overlay-text');
+                const uploadProgress = document.getElementById('upload-progress');
+
+                function showOverlay(text) {
+                    overlay.classList.remove('hidden');
+                    overlay.setAttribute('aria-hidden', 'false');
+                    overlayText.textContent = text || 'Processing...';
+                }
+
+                function hideOverlay() {
+                    overlay.classList.add('hidden');
+                    overlay.setAttribute('aria-hidden', 'true');
+                }
+
+                const fileInput = document.getElementById('audio-input');
+                const selectedFilenameEl = document.getElementById('selected-filename');
+
+                // Show selected filename as soon as user picks a file
+                if (fileInput) {
+                    fileInput.addEventListener('change', function () {
+                        const f = fileInput.files && fileInput.files[0];
+                        selectedFilenameEl.textContent = f ? f.name : '';
+                    });
+                }
+
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    if (!fileInput || !fileInput.files || fileInput.files.length === 0) return;
+                    const fd = new FormData();
+                    fd.append('audio', fileInput.files[0]);
+
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', form.action, true);
+
+                    // Upload progress
+                    xhr.upload.addEventListener('progress', function (ev) {
+                        if (ev.lengthComputable) {
+                            const percent = Math.round((ev.loaded / ev.total) * 100);
+                            uploadProgress.style.width = percent + '%';
+                            overlayText.textContent = 'Uploading — ' + percent + '%';
+                        } else {
+                            overlayText.textContent = 'Uploading...';
+                        }
+                    });
+
+                    // When upload finishes, show indeterminate spinner while server transcribes
+                    xhr.upload.addEventListener('loadend', function () {
+                        uploadProgress.style.width = '100%';
+                        overlayText.textContent = 'Transcribing... This may take a while';
+                        // show filename when upload completed
+                        const name = fileInput.files[0] && fileInput.files[0].name;
+                        if (name) document.getElementById('overlay-filename').textContent = name;
+                        // make progress bar indeterminate look
+                        uploadProgress.classList.add('indeterminate');
+                    });
+
+                    xhr.onreadystatechange = function () {
+                        if (xhr.readyState === 4) {
+                            if (xhr.status >= 200 && xhr.status < 300) {
+                                // Replace page with server response HTML
+                                document.open();
+                                document.write(xhr.responseText);
+                                document.close();
+                            } else {
+                                hideOverlay();
+                                alert('Transcription failed. Server returned status ' + xhr.status);
+                            }
+                        }
+                    };
+
+                    showOverlay('Uploading...');
+                    xhr.send(fd);
+                });
+            })();
+            // Tooltip handling for index page
+            (function () {
+                const tip = document.createElement('div');
+                tip.className = 'tooltip';
+                document.body.appendChild(tip);
+                let showTimer = null;
+                function show(el) {
+                    const text = el.getAttribute('data-tooltip');
+                    if (!text) return;
+                    tip.textContent = text;
+                    const rect = el.getBoundingClientRect();
+                    tip.style.left = (rect.left + rect.width / 2) + 'px';
+                    tip.style.top = (rect.top - 10) + 'px';
+                    tip.classList.add('show');
+                }
+                function hide() { tip.classList.remove('show'); }
+                document.querySelectorAll('[data-tooltip]').forEach(el => {
+                    el.addEventListener('mouseenter', () => { showTimer = setTimeout(() => show(el), 240); });
+                    el.addEventListener('mouseleave', () => { clearTimeout(showTimer); hide(); });
+                    el.addEventListener('focus', () => { show(el); });
+                    el.addEventListener('blur', () => { hide(); });
+                });
+            })();
+        </script>
+
+        <footer>
+            <p>Uploaded audio files and transcribed text are not retained. All data stays in the secure Lawnet network.
+            </p>
+        </footer>
+    </main>
+</body>
+
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transcription Result</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Transcription</h1>
+  <div class="site-logo"><img src="/static/images/logo.jpg" alt="logo"></div>
+    {% if filename %}
+      <p class="muted">Uploaded file: <strong>{{ filename }}</strong></p>
+    {% endif %}
+    <div class="transcript-header">
+      <button id="copy-btn" class="btn" type="button">Copy to clipboard</button>
+      <span id="copy-confirm" class="muted" aria-live="polite" style="margin-left:12px"></span>
+    </div>
+    <pre id="transcript-text" class="transcript">{{ text }}</pre>
+    <div class="actions">
+      <a href="{{ url_for('index') }}" class="btn" data-tooltip="Return to upload">Back</a>
+      <button id="download-btn" class="btn" type="button" data-tooltip="Download the transcript as a .txt file">Download transcript</button>
+    </div>
+
+    <script>
+      // Client-side download of the transcript as a .txt file
+      (function(){
+        const btn = document.getElementById('download-btn');
+        const pre = document.getElementById('transcript-text');
+        btn.addEventListener('click', function(){
+          const text = pre ? pre.textContent : '';
+          if (!text){
+            alert('No transcript available to download.');
+            return;
+          }
+          // Build a safe filename: use original uploaded name if present
+          let base = null;
+          {% if filename %}
+          base = {{ filename | tojson }};
+          {% endif %}
+          if (base){
+            // remove extension and unsafe chars
+            base = base.replace(/\.[^/.]+$/, "");
+            base = base.replace(/[^a-z0-9-_\.]/gi, '_');
+          } else {
+            base = 'transcript';
+          }
+          const fname = base + '_transcript.txt';
+          const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fname;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
+      })();
+
+      // Copy to clipboard
+      (function(){
+        const copyBtn = document.getElementById('copy-btn');
+        const pre = document.getElementById('transcript-text');
+        const confirmEl = document.getElementById('copy-confirm');
+        copyBtn.addEventListener('click', async function(){
+          const text = pre ? pre.textContent : '';
+          if (!text){
+            confirmEl.textContent = 'No text to copy';
+            return;
+          }
+          try{
+            await navigator.clipboard.writeText(text);
+            confirmEl.textContent = 'Copied!';
+            setTimeout(()=>{ confirmEl.textContent = ''; }, 2000);
+          }catch(e){
+            // fallback
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try{ document.execCommand('copy'); confirmEl.textContent = 'Copied!'; }catch(e2){ confirmEl.textContent = 'Copy failed'; }
+            ta.remove();
+            setTimeout(()=>{ confirmEl.textContent = ''; }, 2000);
+          }
+        });
+      })();
+      // Tooltip handling
+      (function(){
+        const tip = document.createElement('div');
+        tip.className = 'tooltip';
+        document.body.appendChild(tip);
+        let showTimer = null;
+        function show(el){
+          const text = el.getAttribute('data-tooltip');
+          if (!text) return;
+          tip.textContent = text;
+          const rect = el.getBoundingClientRect();
+          tip.style.left = (rect.left + rect.width/2) + 'px';
+          tip.style.top = (rect.top - 10) + 'px';
+          tip.classList.add('show');
+        }
+        function hide(){ tip.classList.remove('show'); }
+        document.querySelectorAll('[data-tooltip]').forEach(el=>{
+          el.addEventListener('mouseenter', ()=>{ showTimer = setTimeout(()=>show(el), 240); });
+          el.addEventListener('mouseleave', ()=>{ clearTimeout(showTimer); hide(); });
+          el.addEventListener('focus', ()=>{ show(el); });
+          el.addEventListener('blur', ()=>{ hide(); });
+        });
+      })();
+    </script>
+  </main>
+</body>
+</html>
