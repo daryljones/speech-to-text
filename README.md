@@ -28,6 +28,7 @@ Open http://127.0.0.1:8000/ in your browser.
 
 What the UI does
 - Upload an audio file (mp3, wav, flac).
+ - Upload an audio file (mp3, wav, flac, au).
 - The UI shows upload progress and an indeterminate "Transcribing..." state while the server runs faster-whisper.
 - After completion the transcript is displayed and you can copy it, download it as a .txt, or go back to upload another file.
 

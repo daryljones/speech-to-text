@@ -3,7 +3,7 @@ from faster_whisper import WhisperModel
 import os
 import tempfile
 
-ALLOWED_EXTENSIONS = {"mp3", "wav", "flac"}
+ALLOWED_EXTENSIONS = {"mp3", "wav", "flac", "au"}
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET", "change-me")

@@ -25,7 +25,7 @@
         <form action="{{ url_for('transcribe') }}" method="post" enctype="multipart/form-data">
             <label class="file-input">
                 <input id="audio-input" type="file" name="audio" accept="audio/*" required>
-                <span>Click here to select an audio file (mp3, wav, flac)</span>
+                <span>Click here to select an audio file (mp3, wav, flac, au)</span>
             </label>
             <div class="selected-row">
                 <span id="selected-filename" class="muted" aria-live="polite"></span>
