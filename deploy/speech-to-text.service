@@ -1,0 +1,20 @@
+[Unit]
+Description=Speech-to-Text Flask app (gunicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=%i
+Group=%i
+WorkingDirectory=/home/daryl/Python_Projects/speech-to-text
+# Environment file (optional) - drop a file at /etc/default/speech-to-text or set variables here
+EnvironmentFile=-/etc/default/speech-to-text
+# Use the virtualenv gunicorn if present
+ExecStart=/home/daryl/Python_Projects/speech-to-text/.venv/bin/gunicorn -c /home/daryl/Python_Projects/speech-to-text/gunicorn_conf.py app:app
+Restart=on-failure
+RestartSec=5s
+KillMode=mixed
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -6,8 +6,10 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
 	"flask>=2.3,<3",
-	"faster-whisper"
+	"faster-whisper",
+	"gunicorn>=20.1.0"
 ]
+
 
 [tool.uv.scripts]
 start = "python -m app"

@@ -26,6 +26,22 @@ uv run --reload
 
 Open http://127.0.0.1:8000/ in your browser.
 
+Running in production with Gunicorn
+
+1. Ensure dependencies are installed (see above):
+
+```bash
+uv sync
+```
+
+2. Start Gunicorn using the included config:
+
+```bash
+gunicorn -c gunicorn_conf.py app:app
+```
+
+Gunicorn will bind to 0.0.0.0:8000 by default; adjust `gunicorn_conf.py` as needed.
+
 What the UI does
 - Upload an audio file (mp3, wav, flac).
  - Upload an audio file (mp3, wav, flac, au).
@@ -68,3 +84,16 @@ Troubleshooting
 
 Feedback & next steps
 - I can: add persistent storage, SRT/VTT export formats, WebSocket/SSE partial updates, or admin pages that show model/device state. Tell me which feature you want next.
+
+Systemd unit (example)
+
+Copy the example unit to `/etc/systemd/system/` and an environment file to `/etc/default/`:
+
+```bash
+sudo cp deploy/speech-to-text.service /etc/systemd/system/speech-to-text.service
+sudo cp deploy/speech-to-text.env.example /etc/default/speech-to-text
+sudo systemctl daemon-reload
+sudo systemctl enable --now speech-to-text.service
+```
+
+The unit uses the project's `.venv` gunicorn binary and the `gunicorn_conf.py` config. Adjust paths or the `User`/`Group` in the unit as needed.
