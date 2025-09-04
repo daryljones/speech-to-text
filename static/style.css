@@ -18,7 +18,10 @@ h1{margin:0 0 18px;font-size:28px}
 .file-input span{color:var(--muted)}
 .actions{margin-top:18px}
 .btn{background:linear-gradient(90deg,var(--accent),#3b82f6);color:#042331;padding:10px 14px;border-radius:8px;border:none;cursor:pointer;text-decoration:none}
-.transcript{white-space:pre-wrap;background:var(--panel);padding:18px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);color:var(--text);min-height:160px}
+.transcript{background:var(--panel);padding:18px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);color:var(--text);min-height:160px;word-wrap:break-word;overflow-wrap:break-word;hyphens:auto}
+.transcript p{margin:0 0 12px;line-height:1.6;font-size:15px}
+.transcript p.transcript-para{white-space:normal}
+.transcript p.transcript-empty{color:var(--muted)}
 .messages{list-style:none;padding:0;margin:0 0 12px}
 .msg{padding:10px 12px;border-radius:8px}
 .msg.error{background:#3b0910;color:#ffb4b4}

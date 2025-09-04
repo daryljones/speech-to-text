@@ -17,7 +17,16 @@
       <button id="copy-btn" class="btn" type="button">Copy to clipboard</button>
       <span id="copy-confirm" class="muted" aria-live="polite" style="margin-left:12px"></span>
     </div>
-    <pre id="transcript-text" class="transcript">{{ text }}</pre>
+    <div id="transcript-text" class="transcript" aria-live="polite">
+      {% if text %}
+        {# Split on double-newline to create paragraphs; replace single newlines inside a paragraph with spaces #}
+        {% for para in text.split('\n\n') %}
+          <p class="transcript-para">{{ para | replace('\n', ' ') | e }}</p>
+        {% endfor %}
+      {% else %}
+        <p class="transcript-empty muted">No transcript available.</p>
+      {% endif %}
+    </div>
     <div class="actions">
       <a href="{{ url_for('index') }}" class="btn" data-tooltip="Return to upload">Back</a>
       <button id="download-btn" class="btn" type="button" data-tooltip="Download the transcript as a .txt file">Download transcript</button>

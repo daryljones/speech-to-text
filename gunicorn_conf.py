@@ -3,10 +3,10 @@
 import multiprocessing
 
 bind = '0.0.0.0:8000'
-workers = max(1, multiprocessing.cpu_count() * 2)
+workers = 3
 worker_class = 'sync'
 # timeout in seconds
-timeout = 120
+timeout = 1200
 # graceful timeout
 graceful_timeout = 30
 loglevel = 'info'

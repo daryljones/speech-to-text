@@ -81,6 +81,30 @@ Extending persistence (optional)
 Troubleshooting
 - If you see a warning about float16 -> float32, either force `WHISPER_COMPUTE_TYPE=float32` or run on a machine with appropriate GPU/backends.
 - If `uv sync` shows a TOML warning about `[tool.uv.scripts]` ignore it (config quirk). The project should still install dependencies.
+ - If uploads through an nginx proxy return HTTP 413 (Request Entity Too Large), increase `client_max_body_size` in your nginx config. Example:
+
+```nginx
+server {
+	listen 80;
+	server_name example.com;
+
+	client_max_body_size 100M; # set to desired size
+
+	location / {
+		proxy_pass http://127.0.0.1:8000;
+		proxy_set_header Host $host;
+		proxy_set_header X-Real-IP $remote_addr;
+		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+		proxy_set_header X-Forwarded-Proto $scheme;
+	}
+}
+```
+
+Reload nginx after change:
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
 
 Feedback & next steps
 - I can: add persistent storage, SRT/VTT export formats, WebSocket/SSE partial updates, or admin pages that show model/device state. Tell me which feature you want next.

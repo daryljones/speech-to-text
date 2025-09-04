@@ -7,9 +7,12 @@ requires-python = ">=3.13"
 dependencies = [
 	"flask>=2.3,<3",
 	"faster-whisper",
-	"gunicorn>=20.1.0"
+	"gunicorn>=20.1.0",
+	"pydub>=0.25.1"
 ]
 
 
-[tool.uv.scripts]
-start = "python -m app"
+[tool.uv]
+# uv doesn't currently support a `scripts` table in pyproject; keep uv config
+# minimal here. Use `uv run python -m app` to start the app as documented in
+# README.md.
